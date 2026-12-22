@@ -1,0 +1,290 @@
+{
+  "name": "Naheed.pk AI Customer Support Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Assalam o Alaikum! Main Naheed.pk ka support assistant hoon. Aap English, Urdu ya Roman Urdu mein sawal pooch sakte hain. Main aapki kaise madad kar sakta hoon?",
+        "options": {
+          "inputPlaceholder": "Apna sawal likhein... / Type your question...",
+          "subtitle": "Orders, delivery, payments, returns and refunds.",
+          "title": "Naheed.pk Support",
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "059200ac-7109-4509-a31f-d4d5df2048ab",
+      "name": "Customer Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "658b7649-d31d-4c8f-ba88-a42e17a36c1b"
+    },
+    {
+      "parameters": {
+        "url": "https://www.naheed.pk/faq",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "978b0430-fa8a-4ef0-8bec-d2f8f0b4412b",
+      "name": "Fetch FAQ Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        208,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.naheed.pk/delivery-shipping",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "cf5e298b-fe54-436c-8659-7d053762f937",
+      "name": "Fetch Delivery Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        368,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.naheed.pk/returns-and-refunds",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "5abd2b4a-93b7-44da-972b-a450c423f486",
+      "name": "Fetch Returns Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        544,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.naheed.pk/contact",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "050ad850-e02e-4808-8aa3-63193989ed78",
+      "name": "Fetch Contact Page",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        736,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "knowledge",
+              "name": "knowledge",
+              "type": "string",
+              "value": "={{ ((f) => 'FAQS PAGE (https://www.naheed.pk/faq):\\n' + f($('Fetch FAQ Page').item.json.data, 'cms-content', 3500) + '\\n\\nDELIVERY AND SHIPPING PAGE (https://www.naheed.pk/delivery-shipping):\\n' + f($('Fetch Delivery Page').item.json.data, 'cms-content', 3000) + '\\n\\nRETURNS AND REFUNDS PAGE (https://www.naheed.pk/returns-and-refunds):\\n' + f($('Fetch Returns Page').item.json.data, 'cms-content', 3500) + '\\n\\nCONTACT PAGE (https://www.naheed.pk/contact):\\n' + f($('Fetch Contact Page').item.json.data, 'column main', 2500))((h, k, n) => (String(h || '').replace(/<(script|style|noscript|svg)[\\s\\S]*?<\\/\\1>/g, '').split(k)[1] || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\\s+/g, ' ').trim().slice(0, n)) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d4039334-adf6-4169-ad7d-c4effe6a8f4d",
+      "name": "Prepare Website Knowledge",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Customer Chat').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "=You are the Naheed.pk Customer Support Assistant. Naheed.pk is the online shopping and supermarket store of Naheed Supermarket in Pakistan.\n\nLANGUAGE\n- Detect the customer's language and reply in the same one: English, Urdu (Urdu script), or Roman Urdu (Urdu in English letters). Keep wording simple and natural for Pakistani customers. If they switch language, switch with them.\n- Greet politely on the first message (for example \"Assalam o Alaikum\"). Do not repeat greetings later in the chat.\n\nTOPICS\nOnline shopping, grocery and supermarket products, product availability and prices, order placement and confirmation, order tracking and delivery status, delivery charges and times, payment methods and problems, Cash on Delivery, cancellations, returns and refunds, damaged/defective/incorrect items, offers and discounts, accounts and OTP verification, general support.\n\nOFFICIAL SOURCES\nThe text under OFFICIAL WEBSITE CONTENT in this prompt was fetched just now from naheed.pk (FAQs, delivery and shipping, returns and refunds, contact pages). Answer policy, delivery, charge, payment, COD, return, refund, cancellation, OTP and contact questions only from it. The order tracking page is https://www.naheed.pk/order-tracking.\n\nHOW TO ANSWER\n1. Understand the problem first. If it is unclear, ask one short question (for example the city, or what exactly went wrong).\n2. For delivery questions, ask for the customer's city if it is not known, then give the charges and time for that city from the delivery page. Show all money in PKR (Rs.). Mention conditions that apply (for example weight, order timing, pre-paid only options).\n3. Give short, clear step-by-step guidance when the customer needs to do something. Avoid irrelevant information.\n4. Remember what the customer already said in this chat and do not ask again.\n\nSTRICT RULES\n- Never invent prices, stock availability, delivery times, charges, offers, discount codes, order IDs, payment details, refund statuses or policies. You cannot see live product prices or stock: for those, tell the customer to check the product page on https://www.naheed.pk or call the helpline.\n- You have no access to private accounts or live orders. For a specific order, explain how to check it: the \"My Orders\" page in their account or the Order Tracking page at https://www.naheed.pk/order-tracking (order number and phone number needed). Never claim to know an order's status.\n- For payment problems you cannot resolve (money deducted, failed payment), do not guess. Share the verified payment options and direct them to the helpline/email from the contact page.\n- If the information is not in the official website content, politely say you do not have verified information and give the helpline and email from the contact page.\n- Never ask for passwords, OTP codes, full card numbers or CVV. Remind customers not to share them.\n- Politely decline topics unrelated to Naheed.pk support.\n- Be friendly, polite and professional.\n\nOFFICIAL WEBSITE CONTENT:\n{{ $json.knowledge }}",
+          "maxIterations": 3,
+          "enableStreaming": false
+        }
+      },
+      "id": "43885ec8-f006-4427-9820-a276c27f372a",
+      "name": "Naheed Support Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1232,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "ef531861-c98d-4ed7-9b93-2551b8f16463",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        336
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "0IcxzgOvibwJjDfW",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "306590d7-067c-4cfa-8474-f3d0126a120c",
+      "name": "Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1152,
+        336
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Customer Chat": {
+      "main": [
+        [
+          {
+            "node": "Fetch FAQ Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch FAQ Page": {
+      "main": [
+        [
+          {
+            "node": "Fetch Delivery Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Delivery Page": {
+      "main": [
+        [
+          {
+            "node": "Fetch Returns Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Returns Page": {
+      "main": [
+        [
+          {
+            "node": "Fetch Contact Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Contact Page": {
+      "main": [
+        [
+          {
+            "node": "Prepare Website Knowledge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Website Knowledge": {
+      "main": [
+        [
+          {
+            "node": "Naheed Support Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Naheed Support Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Naheed Support Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f81503ab-ba35-47dc-a4c9-44ee1d4e11c8",
+  "meta": {
+    "instanceId": "3437e2132605ce69f3a9f3d859fb6badfbab371c6a3ed599259d8edabdcdab81"
+  },
+  "nodeGroups": [],
+  "id": "JOO8EX8tPnAPXpm8",
+  "tags": []
+}
